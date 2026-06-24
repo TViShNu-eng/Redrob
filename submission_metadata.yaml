@@ -1,0 +1,60 @@
+team_name: "redrob-ranker"
+
+primary_contact:
+  name: "Redrob Ranker Team"
+  email: "team@example.com"
+  phone: "+91-9999999999"
+
+team_members:
+  - name: "Team Member"
+    email: "team@example.com"
+    role: "ML Engineer"
+
+github_repo: "https://github.com/YOUR_USERNAME/redrob-ranker"
+
+sandbox_link: "https://redrob-ranker.replit.app"
+
+reproduce_command: "python rank.py --candidates ./candidates.jsonl --out ./submission.csv"
+
+compute:
+  platform: "Replit (Linux, NixOS)"
+  cpu_cores: 4
+  ram_gb: 16
+  python_version: "3.11.14"
+  os: "Linux NixOS"
+  uses_gpu_for_inference: false
+  has_network_during_ranking: false
+  pre_computation_required: false
+  pre_computation_time_minutes: 0
+
+ai_tools_used:
+  - "Claude"
+
+ai_usage_summary: |
+  Used Claude (Replit Agent) to assist with architecture design, code generation,
+  and pipeline structure. All scoring logic, disqualifier weights, and feature
+  engineering decisions were based on a careful reading of job_description.docx,
+  submission_spec.docx, and redrob_signals_doc.docx. No candidate data was fed
+  to any external LLM. The ranking step makes zero network calls.
+
+methodology_summary: |
+  Multi-stage local pipeline with explicit JD-driven scoring. Stage 0 extracts
+  flat features: career-fit score (title + description ML/retrieval keyword
+  density, weighted by product-company tenure and recency), disqualifier flags
+  (pure research, recent-LangChain-only, architecture drift, domain mismatch,
+  all-services career), honeypot consistency checks (date gaps vs stated duration,
+  expert-skill-with-zero-months), and behavioral availability (recency decay on
+  last_active_date, recruiter_response_rate, notice period). Stage 1 hard-filters
+  structural impossibilities only. Stage 2 uses TF-IDF (sklearn, CPU) to narrow
+  100K to a 3000-candidate shortlist. Stage 3 applies a weighted composite scorer
+  that puts career-history narrative (40%) over skills-list (8%) to resist
+  keyword stuffing, with disqualifier flags as multiplicative penalties. Stage 4
+  verifies the top-200 for honeypots. Behavioral signals multiply fit score so
+  "perfect on paper but inactive" candidates are down-ranked.
+
+declarations:
+  read_submission_spec: true
+  code_is_original_work: true
+  no_collusion: true
+  honeypot_check_done: true
+  reproduction_tested: true

@@ -1,0 +1,191 @@
+# Build Prompt — Redrob Intelligent Candidate Ranker
+
+Paste everything below this line into Claude Code (or any coding agent) as a single prompt. It is self-contained: it restates the challenge rules, the data shape, the target architecture, the file layout, and the exact deliverables, so the agent does not need to re-read the hackathon docs.
+
+---
+
+## 1. Context — what we are building and why
+
+We are competing in the Redrob "Intelligent Candidate Discovery & Ranking Challenge." We are given a 100,000-candidate JSONL pool and one job description (Senior AI Engineer, Founding Team, Redrob AI). We must output a CSV ranking the **top 100** candidates, best-fit first, with a 1–2 sentence reasoning per candidate.
+
+**This is not a keyword-matching contest.** The job description explicitly states the dataset contains a keyword-stuffing trap: candidates who list many AI-sounding skills but whose actual title/career history shows no real fit (e.g., "HR Manager" with 9 AI skills listed) must NOT rank highly. The official sample_submission.csv given to us is a worked example of the *wrong* answer — it ranks an HR Manager and a Content Writer in the top 4 purely because they have many AI keywords. Our system must visibly avoid this failure mode and our README must explain how.
+
+The JD also explicitly tells us the four axes that actually matter, in priority order:
+1. **Real fit vs keyword fit** — career history and title trajectory must show genuine applied ML/retrieval/ranking work at a product company, not just skills listed.
+2. **Explicit disqualifiers** — pure-research-only background (no production deployment) → reject. Primarily LangChain+OpenAI experience under 12 months with no pre-LLM ML background → reject. Senior people who haven't written production code in 18+ months (pure architecture/tech-lead drift) → reject. Career entirely at TCS/Infosys/Wipro/Accenture/Cognizant/Capgemini with no product-company experience → reject (but currently-at-one-of-these-with-prior-product-company-experience is fine). Primarily computer vision/speech/robotics background with no NLP/IR exposure → reject. 5+ years entirely on closed-source systems with zero external validation (papers/talks/open source) → penalize, don't auto-zero.
+3. **Behavioral availability signals** — a perfect-on-paper candidate who hasn't logged in for 6 months and has a 5% recruiter response rate is, for hiring purposes, not actually available, and must be down-weighted accordingly, not ranked as if static profile quality were the only thing that mattered.
+4. **Soft preference, not hard filter** — Pune/Noida or willing-to-relocate-from-Tier-1-India is preferred; outside-India is case-by-case, no visa sponsorship. Sub-30-day notice preferred but 30+ day candidates remain in scope at a higher bar. This must be a soft adjustment, not an elimination rule — do not zero out a strong candidate purely for notice period or location.
+
+There are also **~80 honeypot candidates** in the pool with subtly impossible profiles (e.g., 8 years experience at a company founded 3 years ago, "expert" proficiency in 10 skills with 0 months duration on each). If more than 10% of our top-100 are honeypots, we are auto-disqualified at the code-reproduction stage regardless of score. We do not need a hardcoded honeypot blocklist — a system that actually reasons over career-history consistency (dates, duration_months vs claimed seniority, skill duration_months vs proficiency level) will naturally avoid them. Build one explicit internal-consistency check as a feature, not a special case.
+
+## 2. Hard constraints (violating any of these = disqualification regardless of score)
+
+- Final ranking step (the thing that produces the CSV from candidates.jsonl) must run in **≤ 5 minutes wall-clock**, **≤ 16 GB RAM**, **CPU only — no GPU**, **no network calls of any kind** (no OpenAI/Anthropic/Cohere/any hosted LLM API during ranking). Pre-computation (e.g., building embeddings once) is allowed to take longer and is run separately/offline, but must be documented and reproducible via a script.
+- Local small models are fine (sentence-transformers, cross-encoders, scikit-learn, XGBoost, etc.) as long as everything runs locally on CPU within budget. Do NOT design around calling Claude/GPT per-candidate at ranking time — this fails the constraint outright, even though AI tools are allowed during *development*.
+- Output: a CSV named after our participant/team ID, UTF-8, exactly this header and column order:
+  `candidate_id,rank,score,reasoning`
+- Exactly 100 data rows. Ranks 1–100, each used exactly once. Each candidate_id unique and must exist in candidates.jsonl. Score must be non-increasing as rank increases (ties allowed, broken by candidate_id ascending). Reasoning is technically optional but heavily weighted in manual review — always populate it, 1–2 sentences, specific (named skills/employers/numbers from that candidate's actual profile), never templated, never hallucinated (don't mention anything not literally present in their record), and its tone must match the rank (don't write glowing praise for a rank-90 candidate or harsh criticism for a rank-3 candidate).
+- We get 3 submission attempts total, no live leaderboard/feedback — so local validation must be trustworthy before we ever submit.
+
+## 3. Data shape (already on disk, confirmed)
+
+- `candidates.jsonl` — 100,000 lines, one JSON object per line, ~487 MB uncompressed. Each record validates against `candidate_schema.json` (also provided). Fields per candidate:
+  - `candidate_id`: `CAND_XXXXXXX` (7 digits)
+  - `profile`: anonymized_name, headline, summary, location, country, years_of_experience, current_title, current_company, current_company_size, current_industry
+  - `career_history[]`: company, title, start_date, end_date, duration_months, is_current, industry, company_size, description (1-10 entries)
+  - `education[]`: institution, degree, field_of_study, start_year, end_year, grade, tier (tier_1..tier_4/unknown)
+  - `skills[]`: name, proficiency (beginner/intermediate/advanced/expert), endorsements, duration_months
+  - `certifications[]`, `languages[]` (optional/sparse)
+  - `redrob_signals` (23 behavioral fields): profile_completeness_score, signup_date, last_active_date, open_to_work_flag, profile_views_received_30d, applications_submitted_30d, recruiter_response_rate, avg_response_time_hours, skill_assessment_scores (dict), connection_count, endorsements_received, notice_period_days, expected_salary_range_inr_lpa{min,max}, preferred_work_mode, willing_to_relocate, github_activity_score (-1 if none), search_appearance_30d, saved_by_recruiters_30d, interview_completion_rate, offer_acceptance_rate (-1 if no history), verified_email, verified_phone, linkedin_connected
+- `sample_candidates.json` — first 50 candidates pretty-printed, for quick schema inspection during dev.
+- `job_description.docx` (text already extracted) — the JD to rank against. Read it in full; it contains hints written specifically for hackathon participants at the end (the "right answer" section) — treat that section as authoritative guidance on scoring philosophy, not flavor text.
+- `submission_spec.docx` — full rules (summarized above, but read it directly for exact wording on tie-breaks, the 6 manual-review reasoning checks, and the metadata/repo requirements).
+- `redrob_signals_doc.docx` — definitions of the 23 behavioral signals.
+- `sample_submission.csv` — format reference ONLY. It is explicitly a bad/trap ranking (keyword-stuffed HR Manager and Content Writer at ranks 1 and 4). Do not imitate its scoring logic, only its CSV shape.
+- `validate_submission.py` — official format validator. Run it on our output before considering the work done.
+- `submission_metadata_template.yaml` — must be filled and committed at repo root as `submission_metadata.yaml`.
+- `candidate_schema.json` — formal JSON Schema for the candidate object.
+
+## 4. Target architecture
+
+Build a multi-stage local pipeline, in this order. Each stage's output should be inspectable (print/log counts, score distributions) so we can sanity-check before moving on.
+
+```
+candidates.jsonl (100,000 records)
+        │
+        ▼
+[Stage 0: Load + Parse + Feature Extraction]
+   - Stream-parse JSONL (don't load all 100k as raw dicts if avoidable; extract a flat
+     feature row per candidate into a DataFrame/array immediately to keep memory bounded)
+   - Derive structured features per candidate:
+       * total_experience_years (from profile, cross-checked against career_history sum)
+       * career_consistency_score (dates don't overlap impossibly, duration_months matches
+         start/end gaps, no negative gaps, company-founding-vs-tenure sanity where inferable)
+       * skill_internal_consistency (skill.duration_months vs skill.proficiency — e.g.
+         "expert" with duration_months near 0 is a red flag, not a feature to reward)
+       * is_product_company vs is_services_company (heuristic from current_company /
+         current_industry / company name patterns — TCS/Infosys/Wipro/Accenture/Cognizant/
+         Capgemini/etc. = services; treat "currently at services co but career_history shows
+         prior product-co tenure" as NOT disqualifying, per JD)
+       * applied_ml_signal (does career_history description text actually describe ranking/
+         retrieval/embeddings/ML-system work, vs just listing skill names with no narrative
+         evidence)
+       * pure_research_flag (titles/descriptions suggesting academic-only, no deployment)
+       * recent_llm_only_flag (AI experience under 12 months AND framed only as
+         LangChain/OpenAI-calling, with no earlier ML/IR experience)
+       * architecture_drift_flag (senior title, but description language suggests no code
+         written in 18+ months)
+       * domain_mismatch_flag (CV/speech/robotics-primary background with no NLP/IR terms
+         anywhere in career_history)
+       * external_validation_signal (mentions of papers, talks, open source, GitHub — cross
+         reference with github_activity_score)
+   - Derive behavioral availability features straight from redrob_signals:
+       * recency_score from last_active_date (decay function — e.g. exponential decay,
+         not a hard cutoff)
+       * engagement_score from recruiter_response_rate, avg_response_time_hours,
+         interview_completion_rate, offer_acceptance_rate (handle -1 sentinel as "no
+         history," neutral, not penalized as zero)
+       * availability_score from open_to_work_flag, notice_period_days (soft curve, not
+         a hard cutoff at 30 days — JD says 30+ day candidates remain in scope at a higher
+         bar, not eliminated)
+       * location_fit_score from location/country vs Pune/Noida/Tier-1-India preference and
+         willing_to_relocate (soft boost, not a filter; non-India is case-by-case not auto-zero)
+   - This stage is where most of the "did you actually read the JD" differentiation lives.
+     Spend real design effort here over the retrieval stage.
+        │
+        ▼
+[Stage 1: Hard Filters — used sparingly]
+   - Only eliminate candidates with true structural impossibilities (this is where most
+     honeypots get caught): negative experience, schema-impossible dates, company-founding-
+     date contradictions, skill proficiency/duration contradictions past an extreme threshold.
+   - Do NOT hard-filter on notice period, location, or "services company" alone — those are
+     scored, not filtered, per the JD's explicit guidance against over-eliminating.
+        │
+        ▼
+[Stage 2: Semantic / Lexical Retrieval — narrow 100,000 down to a candidate shortlist]
+   - Build a JD representation (skills required, role narrative, the explicit disqualifier
+     list, the explicit "ideal candidate" paragraph).
+   - Score all (or all surviving) candidates with a fast method first (TF-IDF/BM25 over
+     concatenated profile+career text, or a lightweight local embedding model such as a
+     small sentence-transformers model run in batches) to get this down to a manageable
+     shortlist (e.g., top 1,000–3,000) before doing anything more expensive.
+   - This must run within the CPU/time/memory budget for the full 100k pool — batch
+     embedding computation, use vectorized numpy/pandas ops, avoid per-row Python loops at
+     this scale.
+        │
+        ▼
+[Stage 3: Re-ranking on the shortlist]
+   - On the shortlist only (not all 100k), apply a more expensive, more accurate scorer:
+     either a cross-encoder-style local model, or a carefully weighted hand-built scoring
+     function that explicitly encodes the JD's stated priorities (real-fit signal weighted
+     highest, disqualifier flags as strong negative multipliers, behavioral availability as
+     a secondary multiplier on top of fit, soft location/notice adjustments last).
+   - Whichever you choose, the weighting logic must be inspectable and defensible — this
+     is what you'll be asked to explain at the "defend your work" interview stage if you
+     place well. A clear, well-justified hand-built scoring function beats an opaque model
+     you can't explain.
+        │
+        ▼
+[Stage 4: Honeypot / Sanity Check]
+   - Explicitly re-verify your top 100 against the internal-consistency features from
+     Stage 0 (career_consistency_score, skill_internal_consistency). Log how many of your
+     top 100 trip these flags. This number should be at or near zero; if it's not, that's
+     a bug to fix before submitting, not a result to accept.
+        │
+        ▼
+[Stage 5: Output formatting]
+   - Take exactly 100, assign rank 1-100, compute monotonic score, write the
+     candidate_id,rank,score,reasoning CSV in the exact required format.
+   - reasoning generation: pull 1-2 SPECIFIC facts from that candidate's actual record
+     (years_of_experience, current_title, a named skill, a redrob_signals value) and
+     connect explicitly to a JD requirement or concern. Generate this from a template that
+     pulls real field values, not free-text LLM generation per row (remember: no network
+     calls / no hosted LLM at ranking time — if you want LLM-quality prose, generate
+     reasoning text as a documented offline/dev step using AI tooling, or write a
+     deterministic local sentence-builder; either way it must run within the no-network,
+     no-GPU runtime budget at submission time, OR be precomputed and merely looked up by
+     candidate_id during the ranking step).
+        │
+        ▼
+   submission.csv  (validated locally with validate_submission.py before upload)
+```
+
+## 5. Why this beats a naive submission (state this explicitly in the README)
+
+A naive embedding-only or keyword-count approach will reproduce exactly the failure shown in `sample_submission.csv` — ranking an "HR Manager" or "Content Writer" near the top because they list many AI-sounding skill words. Our pipeline avoids this because:
+- Title and career-history narrative are weighted as primary fit signals, not skills-list keyword count.
+- Explicit disqualifier detection (pure-research-only, recent-LangChain-only, architecture-drift, CV/speech/robotics-without-NLP, all-services-company-career) acts as a strong negative signal on the *type* of candidate the JD says to reject, independent of skill keyword density.
+- Behavioral signals (recency, response rate, interview completion, offer acceptance) modify rather than ignore the fit score, so "perfect on paper but unreachable" candidates fall in rank, matching the JD's explicit instruction.
+- Honeypots are caught by internal-consistency checks on dates/durations, not a blocklist, so the approach generalizes to held-out honeypots too.
+
+## 6. Deliverables — build all of these
+
+1. **`rank.py`** (or clearly named equivalent) — the single command that reads `candidates.jsonl` and the JD, runs Stages 0–5, and writes `submission.csv`. Must match exactly: `python rank.py --candidates ./candidates.jsonl --out ./submission.csv` and complete in the compute budget.
+2. **A precompute script** (if your design needs one — e.g. to build embeddings/index once) clearly separated from `rank.py`, documented with how long it takes and that it's allowed to exceed 5 minutes since it's not the timed step.
+3. **`requirements.txt`** pinning every dependency version actually used.
+4. **`README.md`** at repo root containing: setup instructions, the exact reproduce command, an architecture explanation (can reuse the stage diagram above, adapted to what you actually built), the explicit "why this avoids the keyword-stuffing trap" argument, your local validation results (NDCG-style sanity spot-checks on a self-labeled mini gold set is a strong plus — build 20-30 hand-labeled query-candidate judgments yourself and report precision@10 against them), and your honeypot self-check numbers.
+5. **`submission_metadata.yaml`** at repo root, copied from `submission_metadata_template.yaml` and fully filled in (team info, github_repo, sandbox_link, compute environment actually used, ai_tools_used declared honestly, methodology_summary ≤200 words).
+6. **`submission.csv`** — the actual output, pre-validated locally with the provided `validate_submission.py` (zero errors before you consider this done).
+7. **A minimal hosted sandbox** (HuggingFace Spaces / Streamlit Cloud / Replit / Colab notebook / Docker image) that accepts a small (≤100) candidate sample and runs the ranking end-to-end within the compute budget — this is a separate, required deliverable per the spec, not optional polish. If building this, keep it as simple as possible: a single-page upload-a-JSONL-sample, click-rank, see-CSV-output interface is sufficient; it does not need to be polished, only working and reproducible.
+8. **Git history that shows real iteration** — commit incrementally as you build each stage (data loading → features → retrieval → reranking → output → validation), not as one giant final dump. This is explicitly checked at manual review.
+
+## 7. Interface, if one is needed
+
+The hackathon does not require a user-facing app for the main submission — the core deliverable is the CSV + code + README. The only interface requirement is the **sandbox** (#7 above), which just needs to demonstrate the ranking pipeline running on a small sample. Keep it functional and plain:
+- A file upload (or pre-loaded sample file) for a small candidate JSONL.
+- A "Run ranking" action.
+- A table or downloadable CSV showing the resulting ranked output with reasoning column visible.
+- No need for branding, theming, or design polish — judges are checking reproducibility, not UX.
+
+## 8. Working order (suggested, given ~4 day runway and a 2-person team)
+
+1. Both: read job_description, submission_spec, redrob_signals_doc in full once, together. Confirm shared understanding of the disqualifiers and scoring weights before writing code.
+2. Person A: Stage 0 feature extraction + Stage 1 hard filters + Stage 4 honeypot self-check. Validate against sample_candidates.json by hand first (50 records, eyeball the features make sense) before running on the full 100k.
+3. Person B: Stage 2 retrieval (BM25/TF-IDF or local embeddings) + Stage 3 re-ranking weighting logic, designed against the JD's explicit priority list. Build the 20-30-example hand-labeled gold set in parallel for self-evaluation.
+4. Both: Stage 5 output + reasoning generation + run validate_submission.py until clean.
+5. Both: README, submission_metadata.yaml, sandbox deployment, final compute-budget timing test on a fresh machine/clean run before submitting.
+6. Submit with buffer time before the 28 June 2026 deadline — do not use all 3 attempts early; treat the first as close to final.
+
+---
+
+Build this now. Ask me for the actual job_description.docx / submission_spec.docx full text or any specific dataset field values if you need to see them verbatim — don't guess at exact wording when precision matters (disqualifier definitions, scoring weights, column order).
