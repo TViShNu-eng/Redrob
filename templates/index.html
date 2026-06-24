@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Redrob AI · Intelligent Candidate Ranker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="nav-brand">
+      <div class="nav-logo">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <rect width="28" height="28" rx="8" fill="url(#logo-grad)"/>
+          <path d="M7 8h14M7 14h9M7 20h11" stroke="white" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="20" cy="20" r="3.5" fill="white" opacity="0.9"/>
+          <defs>
+            <linearGradient id="logo-grad" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#4f8ef7"/>
+              <stop offset="1" stop-color="#a855f7"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <span class="nav-title">Redrob <span class="nav-title-ai">AI</span></span>
+      <div class="nav-badge">India Runs · Track 1</div>
+    </div>
+    <div class="nav-links">
+      <a href="#how-it-works" class="nav-link">How It Works</a>
+      <a href="#demo" class="nav-link">Live Demo</a>
+      <a href="https://github.com" target="_blank" class="nav-link nav-link-github">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg">
+    <div class="hero-orb hero-orb-1"></div>
+    <div class="hero-orb hero-orb-2"></div>
+    <div class="hero-grid"></div>
+  </div>
+  <div class="container hero-inner">
+    <div class="hero-content">
+      <div class="hero-tag">
+        <span class="hero-tag-dot"></span>
+        Track 1 · Data &amp; AI Challenge
+      </div>
+      <h1 class="hero-headline">
+        Intelligent Candidate<br>
+        <span class="gradient-text">Discovery &amp; Ranking</span>
+      </h1>
+      <p class="hero-sub">
+        A 5-stage ML pipeline that ranks 100,000 candidates in 81 seconds — weighted by career narrative, not keyword count. Built to beat the keyword-stuffing trap.
+      </p>
+      <div class="hero-actions">
+        <a href="#demo" class="btn btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Try Live Demo
+        </a>
+        <a href="#how-it-works" class="btn btn-ghost">See How It Works</a>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-card">
+        <div class="stat-value counter" data-target="100000">0</div>
+        <div class="stat-label">Candidates Ranked</div>
+        <div class="stat-sub">Full dataset, one pass</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">81<span class="stat-unit">s</span></div>
+        <div class="stat-label">Runtime</div>
+        <div class="stat-sub">CPU-only, no GPU</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value success-text">0</div>
+        <div class="stat-label">Honeypots in Top-100</div>
+        <div class="stat-sub">Consistency checks</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">5</div>
+        <div class="stat-label">Pipeline Stages</div>
+        <div class="stat-sub">Extract → Filter → Retrieve → Rank → Output</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how-it-works" class="section">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">Architecture</div>
+      <h2 class="section-title">5-Stage Ranking Pipeline</h2>
+      <p class="section-sub">Each stage is inspectable — every shortlist size, score distribution, and flag count is logged. No black box.</p>
+    </div>
+    <div class="pipeline">
+      <div class="pipeline-stage">
+        <div class="stage-icon stage-icon-blue">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        </div>
+        <div class="stage-num">01</div>
+        <h3 class="stage-title">Feature Extraction</h3>
+        <p class="stage-desc">Streaming-parse 100K JSONL records. Extract career-fit score (ML/retrieval keyword density in descriptions only), 5 disqualifier flags, behavioral availability, honeypot consistency checks.</p>
+        <div class="stage-tag">100,000 candidates</div>
+      </div>
+      <div class="pipeline-arrow">→</div>
+      <div class="pipeline-stage">
+        <div class="stage-icon stage-icon-yellow">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+        </div>
+        <div class="stage-num">02</div>
+        <h3 class="stage-title">Hard Filters</h3>
+        <p class="stage-desc">Remove only structural impossibilities — date gaps that contradict stated duration, Expert skill with 0 months on 5+ skills. Notice period and location are scored, not filtered.</p>
+        <div class="stage-tag">~8 eliminated</div>
+      </div>
+      <div class="pipeline-arrow">→</div>
+      <div class="pipeline-stage">
+        <div class="stage-icon stage-icon-purple">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </div>
+        <div class="stage-num">03</div>
+        <h3 class="stage-title">TF-IDF Retrieval</h3>
+        <p class="stage-desc">sklearn TfidfVectorizer on career text only (skills excluded on purpose). Cosine similarity against JD query narrows 100K to 3,000 shortlist. Prevents skills-list inflation.</p>
+        <div class="stage-tag">→ 3,000 shortlisted</div>
+      </div>
+      <div class="pipeline-arrow">→</div>
+      <div class="pipeline-stage">
+        <div class="stage-icon stage-icon-green">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        </div>
+        <div class="stage-num">04</div>
+        <h3 class="stage-title">Composite Re-ranking</h3>
+        <p class="stage-desc">Career narrative 45% · Applied ML signal 12% · Behavioral availability 14% · Skills trust 7% · TF-IDF 6%. Disqualifier flags are multiplicative penalties (not binary cuts).</p>
+        <div class="stage-tag">→ Top 100 selected</div>
+      </div>
+      <div class="pipeline-arrow">→</div>
+      <div class="pipeline-stage">
+        <div class="stage-icon stage-icon-red">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </div>
+        <div class="stage-num">05</div>
+        <h3 class="stage-title">Honeypot Check + Output</h3>
+        <p class="stage-desc">Re-verify top-200 against consistency flags. Log honeypot rate. Write CSV with specific, non-templated reasoning per candidate citing actual profile values.</p>
+        <div class="stage-tag">0 honeypots in top-100</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY DIFFERENT -->
+<section class="section section-dark">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">Design Philosophy</div>
+      <h2 class="section-title">Why This Beats Keyword Matching</h2>
+      <p class="section-sub">The sample_submission.csv ranks an HR Manager #1 because they have 9 AI skills. Our pipeline doesn't.</p>
+    </div>
+    <div class="diff-grid">
+      <div class="diff-card">
+        <div class="diff-icon diff-icon-bad">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+        </div>
+        <h3>Naive Approach</h3>
+        <p>Count AI skill keywords across the entire profile. HR Manager with "NLP, Embeddings, FAISS, Pinecone, Transformers" in their skills list → top 5 rank. Skills list is trivially game-able.</p>
+        <div class="diff-example bad">HR Manager, 9 AI skills → Rank #1 ✗</div>
+      </div>
+      <div class="diff-card diff-card-highlight">
+        <div class="diff-icon diff-icon-good">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="9 11 12 14 22 4"/></svg>
+        </div>
+        <h3>Our Approach</h3>
+        <p>Career-history descriptions are the primary signal (45% weight). Skills are validated against career text. An HR Manager with no ML in their work history scores near-zero on career_fit regardless of skill list.</p>
+        <div class="diff-example good">HR Manager, 9 AI skills → Rank #47+ ✓</div>
+      </div>
+      <div class="diff-card">
+        <div class="diff-icon diff-icon-warn">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+        <h3>Behavioral Signals</h3>
+        <p>A perfect-on-paper candidate who hasn't logged in for 6 months and has 5% recruiter response rate is down-weighted via exponential recency decay (60-day half-life) + engagement scoring.</p>
+        <div class="diff-example warn">Perfect profile, inactive 180d → Down-ranked ⚠</div>
+      </div>
+    </div>
+    <!-- Disqualifier flags explanation -->
+    <div class="flags-explainer">
+      <h3 class="flags-title">5 Disqualifier Flags — Multiplicative Penalties</h3>
+      <div class="flags-grid">
+        <div class="flag-item">
+          <span class="flag-badge flag-red">Pure Research</span>
+          <span class="flag-mult">× 0.12</span>
+          <span class="flag-desc">Research-only background, no production deployment evidence</span>
+        </div>
+        <div class="flag-item">
+          <span class="flag-badge flag-orange">LLM Only</span>
+          <span class="flag-mult">× 0.30</span>
+          <span class="flag-desc">AI experience is &lt;14 months, primarily LangChain/API calling</span>
+        </div>
+        <div class="flag-item">
+          <span class="flag-badge flag-yellow">Arch Drift</span>
+          <span class="flag-mult">× 0.55</span>
+          <span class="flag-desc">Senior title but no hands-on coding evidence in recent roles</span>
+        </div>
+        <div class="flag-item">
+          <span class="flag-badge flag-purple">Domain Mismatch</span>
+          <span class="flag-mult">× 0.35</span>
+          <span class="flag-desc">CV/speech/robotics primary background with no NLP/IR exposure</span>
+        </div>
+        <div class="flag-item">
+          <span class="flag-badge flag-blue">All Services</span>
+          <span class="flag-mult">× 0.65</span>
+          <span class="flag-desc">Entire career at TCS/Infosys/Wipro/Accenture/Cognizant/Capgemini</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LIVE DEMO -->
+<section id="demo" class="section">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">Live Demo</div>
+      <h2 class="section-title">Try the Ranker</h2>
+      <p class="section-sub">Upload your own JSONL sample (≤100 candidates) or click "Load Demo" to instantly see the pipeline in action on sample data.</p>
+    </div>
+
+    <!-- Demo controls -->
+    <div class="demo-controls">
+      <button class="btn btn-primary btn-demo" id="load-demo-btn" onclick="loadDemo()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Load Demo (50 Sample Candidates)
+      </button>
+      <div class="demo-divider"><span>or</span></div>
+      <div class="upload-area" id="upload-area" onclick="document.getElementById('file-input').click()" ondragover="handleDragOver(event)" ondrop="handleDrop(event)">
+        <input type="file" id="file-input" accept=".jsonl,.json,.txt" style="display:none" onchange="fileSelected(this)">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <p class="upload-label">Drop JSONL file here or click to upload</p>
+        <p class="upload-sub">One candidate JSON object per line · Max 100 candidates</p>
+      </div>
+    </div>
+
+    <!-- Status bar -->
+    <div class="status-bar" id="status-bar" style="display:none">
+      <div class="status-bar-inner">
+        <div class="status-spinner"></div>
+        <span id="status-text">Ranking candidates...</span>
+      </div>
+    </div>
+
+    <!-- Results panel -->
+    <div id="results-panel" style="display:none">
+      <!-- Stats row -->
+      <div class="results-stats" id="results-stats"></div>
+
+      <!-- Score weight legend -->
+      <div class="weight-legend">
+        <div class="weight-title">Score Signal Weights</div>
+        <div class="weight-bars">
+          <div class="weight-bar"><div class="wb-fill" style="width:45%;background:#4f8ef7"></div><span>Career Narrative 45%</span></div>
+          <div class="weight-bar"><div class="wb-fill" style="width:12%;background:#a855f7"></div><span>Applied ML Signal 12%</span></div>
+          <div class="weight-bar"><div class="wb-fill" style="width:14%;background:#22d3ee"></div><span>Behavioral Availability 14%</span></div>
+          <div class="weight-bar"><div class="wb-fill" style="width:7%;background:#10b981"></div><span>Skill Credibility 7%</span></div>
+          <div class="weight-bar"><div class="wb-fill" style="width:6%;background:#f59e0b"></div><span>Semantic Match 6%</span></div>
+          <div class="weight-bar"><div class="wb-fill" style="width:5%;background:#ef4444"></div><span>Experience 5%</span></div>
+          <div class="weight-bar"><div class="wb-fill" style="width:11%;background:#64748b"></div><span>Other 11%</span></div>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="table-wrap">
+        <table class="results-table" id="results-table">
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Candidate</th>
+              <th>Score</th>
+              <th>Career Fit</th>
+              <th>Availability</th>
+              <th>Flags</th>
+              <th>Reasoning</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="results-body"></tbody>
+        </table>
+      </div>
+
+      <!-- Download row -->
+      <div class="results-footer">
+        <button class="btn btn-ghost" id="download-btn" onclick="downloadCSV()" style="display:none">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download CSV
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CANDIDATE DETAIL MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal()">
+  <div class="modal" id="modal" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeModal()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <span class="nav-title">Redrob <span class="nav-title-ai">AI</span></span>
+      <span class="footer-tag">India Runs · Track 1 · Data &amp; AI Challenge</span>
+    </div>
+    <div class="footer-info">
+      <span>100K candidates · CPU-only · No network calls · 81s runtime</span>
+      <span class="footer-dot">·</span>
+      <span>Built for the ₹10 Lakh prize pool</span>
+    </div>
+  </div>
+</footer>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
