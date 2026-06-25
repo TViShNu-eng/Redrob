@@ -15,7 +15,7 @@ import sys
 import time
 from pathlib import Path
 
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, jsonify, render_template, request, send_file
 from flask_cors import CORS
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -207,6 +207,81 @@ def rank_endpoint():
         w.writerow([r["candidate_id"], r["rank"], r["score"], r["reasoning"]])
 
     return jsonify({"results": results, "stats": stats, "csv": buf.getvalue()})
+
+
+@app.route("/download/template")
+def download_template():
+    path = Path(__file__).parent / "static" / "template_candidates.jsonl"
+    return send_file(path, as_attachment=True, download_name="template_candidates.jsonl",
+                     mimetype="application/x-ndjson")
+
+
+@app.route("/download/schema")
+def download_schema():
+    schema = {
+        "description": "Redrob Candidate Ranker — JSONL schema. One JSON object per line.",
+        "candidate_id": "string — unique ID e.g. CAND_0000001",
+        "profile": {
+            "anonymized_name": "string",
+            "headline": "string",
+            "summary": "string — used in TF-IDF retrieval",
+            "location": "string — city",
+            "country": "string",
+            "years_of_experience": "number",
+            "current_title": "string (required)",
+            "current_company": "string",
+            "current_company_size": "string e.g. '1001-5000'",
+            "current_industry": "string"
+        },
+        "career_history": [{
+            "company": "string",
+            "title": "string",
+            "start_date": "YYYY-MM-DD",
+            "end_date": "YYYY-MM-DD or null if current",
+            "duration_months": "number",
+            "is_current": "boolean",
+            "industry": "string",
+            "company_size": "string",
+            "description": "string (PRIMARY SIGNAL — write what you actually built)"
+        }],
+        "education": [{
+            "institution": "string",
+            "degree": "string",
+            "field_of_study": "string",
+            "start_year": "number",
+            "end_year": "number",
+            "grade": "string",
+            "tier": "tier_1 | tier_2 | tier_3"
+        }],
+        "skills": [{
+            "name": "string",
+            "proficiency": "beginner | intermediate | advanced | expert",
+            "endorsements": "number",
+            "duration_months": "number"
+        }],
+        "signals": {
+            "last_active": "YYYY-MM-DD",
+            "recruiter_response_rate": "0.0–1.0",
+            "interview_completion_rate": "0.0–1.0",
+            "profile_completeness": "0.0–1.0",
+            "job_search_intent": "Active | Open to opportunities | Not looking"
+        },
+        "notes": [
+            "career_history[].description is the most important field — scored at 45% weight",
+            "skills[] are NOT used in TF-IDF retrieval to prevent keyword-stuffing",
+            "signals.last_active affects behavioral score via 60-day exponential decay",
+            "One JSON object per line (JSONL format) — no trailing commas"
+        ]
+    }
+    buf = io.StringIO()
+    json.dump(schema, buf, indent=2)
+    buf.seek(0)
+    return send_file(
+        io.BytesIO(buf.read().encode()),
+        as_attachment=True,
+        download_name="candidate_schema.json",
+        mimetype="application/json"
+    )
 
 
 @app.route("/health")
