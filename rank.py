@@ -213,6 +213,9 @@ def extract_features(cand: dict) -> dict:
     # ---- External validation ----
     feat.update(_external_validation(career, skills, signals))
 
+    # ---- Redrob skill assessment scores (verified, not self-reported) ----
+    feat['assessment_bonus'] = _skill_assessment_bonus(signals)
+
     # ---- Experience quality ----
     feat['years_exp'] = float(profile.get('years_of_experience', 0) or 0)
     feat['exp_score'] = _experience_score(feat['years_exp'])
@@ -553,6 +556,41 @@ def _external_validation(career: list, skills: list, signals: dict) -> dict:
     }
 
 
+# Keywords that map Redrob skill assessment names → relevant to this JD
+_RELEVANT_ASSESSMENT_KEYWORDS = {
+    'nlp', 'information retrieval', 'retrieval', 'machine learning', 'deep learning',
+    'transformers', 'embedding', 'vector', 'ranking', 'search', 'llm', 'fine-tuning',
+    'pytorch', 'tensorflow', 'python', 'data science', 'ml', 'ai', 'neural',
+    'recommendation', 'bert', 'gpt', 'classification', 'rag',
+}
+
+
+def _skill_assessment_bonus(signals: dict) -> float:
+    """
+    Compute a bonus score from Redrob's verified skill assessment data.
+    skill_assessment_scores is a dict of skill_name → 0-100 score from on-platform tests.
+    These are independently verified (not self-reported), so they carry real weight.
+    Returns a float in [0, 1] — 0.5 = no relevant assessments, 1.0 = all aced.
+    """
+    assessment_scores = signals.get('skill_assessment_scores') or {}
+    if not assessment_scores:
+        return 0.5  # neutral — no data, don't penalise
+
+    relevant_scores = []
+    for skill_name, score in assessment_scores.items():
+        if score is None:
+            continue
+        skill_lower = skill_name.lower()
+        if any(kw in skill_lower for kw in _RELEVANT_ASSESSMENT_KEYWORDS):
+            relevant_scores.append(float(score))
+
+    if not relevant_scores:
+        return 0.5  # no relevant domain assessments
+
+    avg = sum(relevant_scores) / len(relevant_scores)
+    return avg / 100.0  # normalise to [0, 1]
+
+
 def _experience_score(years: float) -> float:
     """
     Score years of experience against JD target of 5-9 years.
@@ -644,18 +682,32 @@ def _behavioral_signals(signals: dict) -> dict:
     # Profile completeness as a trust signal (minor)
     completeness = float(signals.get('profile_completeness_score', 50) or 50) / 100.0
 
+    # Platform demand signals — external validation of candidate quality
+    # profile_views and saved_by_recruiters show the market's interest independent of their self-report
+    profile_views = signals.get('profile_views_received_30d', 0) or 0
+    saved_by = signals.get('saved_by_recruiters_30d', 0) or 0
+    applications = signals.get('applications_submitted_30d', 0) or 0
+
+    # Normalize: 50+ views in 30d = high demand, 10+ saves = very high, 5+ applications = active seeker
+    views_n = min(1.0, float(profile_views) / 50.0)
+    saves_n = min(1.0, float(saved_by) / 10.0)
+    apps_n = min(1.0, float(applications) / 5.0)
+    demand_score = views_n * 0.40 + saves_n * 0.40 + apps_n * 0.20
+
     # Overall behavioral score
     behavioral = (
-        recency_score * 0.40 +
-        engagement_score * 0.35 +
-        availability_score * 0.20 +
-        completeness * 0.05
+        recency_score * 0.38 +
+        engagement_score * 0.33 +
+        availability_score * 0.18 +
+        demand_score * 0.07 +
+        completeness * 0.04
     )
 
     return {
         'recency_score': recency_score,
         'engagement_score': engagement_score,
         'availability_score': availability_score,
+        'demand_score': demand_score,
         'notice_period_days': int(notice_days),
         'behavioral_score': behavioral,
         'last_active_days_ago': int(days_inactive),
@@ -753,6 +805,10 @@ def compute_composite_score(feat: dict, tfidf_score: float = 0.0) -> float:
     product_ratio = feat.get('product_ratio', 0.5)
     product_bonus = product_ratio * 0.2  # up to +0.2 for pure product-company career
 
+    # Redrob skill assessment bonus: independently verified test scores (not self-reported)
+    # 0.5 = neutral (no data), 1.0 = high scores on relevant assessments
+    assessment_bonus_n = feat.get('assessment_bonus', 0.5)
+
     # Skill-career gap penalty: advanced ML skills with no ML in career descriptions
     # This catches keyword-stuffers who list Milvus/NLP skills but worked as backend/HR
     skill_career_gap = feat.get('skill_career_gap', False)
@@ -761,9 +817,10 @@ def compute_composite_score(feat: dict, tfidf_score: float = 0.0) -> float:
     # Weighted base score
     # Career-history narrative intentionally dominates (resist keyword stuffing)
     base = (
-        career_fit_n * 0.45 +      # PRIMARY: title + description ML/retrieval evidence
-        applied_ml_n * 0.12 +      # Keyword density in descriptions (NOT skills list)
-        skill_score_effective * 0.07 +  # Trust-weighted skills (penalized if gap)
+        career_fit_n * 0.43 +      # PRIMARY: title + description ML/retrieval evidence
+        applied_ml_n * 0.11 +      # Keyword density in descriptions (NOT skills list)
+        skill_score_effective * 0.06 +   # Trust-weighted skills (penalized if gap)
+        assessment_bonus_n * 0.04 +      # Verified Redrob assessment scores (0.5 neutral)
         exp_score_n * 0.05 +
         edu_score_n * 0.02 +
         tfidf_score * 0.06 +       # Reduced: TF-IDF now built without skill keywords

@@ -259,18 +259,38 @@ def download_schema():
             "endorsements": "number",
             "duration_months": "number"
         }],
-        "signals": {
-            "last_active": "YYYY-MM-DD",
-            "recruiter_response_rate": "0.0–1.0",
-            "interview_completion_rate": "0.0–1.0",
-            "profile_completeness": "0.0–1.0",
-            "job_search_intent": "Active | Open to opportunities | Not looking"
+        "redrob_signals": {
+            "profile_completeness_score": "number 0-100",
+            "signup_date": "YYYY-MM-DD",
+            "last_active_date": "YYYY-MM-DD — 60-day exponential decay in behavioral score",
+            "open_to_work_flag": "boolean — strong availability signal",
+            "profile_views_received_30d": "integer — recruiter demand proxy",
+            "applications_submitted_30d": "integer — active job-search signal",
+            "recruiter_response_rate": "float 0.0-1.0 — responsiveness to outreach",
+            "avg_response_time_hours": "float — lower is better (sub-24h = 1.0)",
+            "skill_assessment_scores": "object — skill_name: score (0-100), Redrob verified tests",
+            "connection_count": "integer — platform connections",
+            "endorsements_received": "integer — social proof",
+            "notice_period_days": "integer 0-180 — 0-30 days = best, 90+ = penalised",
+            "expected_salary_range_inr_lpa": {"min": "number", "max": "number"},
+            "preferred_work_mode": "remote | hybrid | onsite | flexible",
+            "willing_to_relocate": "boolean — used in location score",
+            "github_activity_score": "float -1 to 100 (-1 = no GitHub linked)",
+            "search_appearance_30d": "integer — recruiter search visibility",
+            "saved_by_recruiters_30d": "integer — recruiters who bookmarked this profile",
+            "interview_completion_rate": "float 0.0-1.0 — attendance reliability",
+            "offer_acceptance_rate": "float -1 to 1.0 (-1 = no prior offer history)",
+            "verified_email": "boolean",
+            "verified_phone": "boolean",
+            "linkedin_connected": "boolean"
         },
         "notes": [
-            "career_history[].description is the most important field — scored at 45% weight",
+            "career_history[].description is the most important field — scored at 43% weight",
             "skills[] are NOT used in TF-IDF retrieval to prevent keyword-stuffing",
-            "signals.last_active affects behavioral score via 60-day exponential decay",
-            "One JSON object per line (JSONL format) — no trailing commas"
+            "redrob_signals.last_active_date decays with 60-day half-life",
+            "redrob_signals.skill_assessment_scores are Redrob-verified (not self-reported)",
+            "redrob_signals.saved_by_recruiters_30d + profile_views_received_30d = demand signal",
+            "One JSON object per line (JSONL format) — no trailing commas, no wrapping array"
         ]
     }
     buf = io.StringIO()
