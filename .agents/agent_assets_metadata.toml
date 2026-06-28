@@ -5,4 +5,10 @@ generated = []
 id = "SFGNs2QYUyChzV1IDQVM-"
 uri = "file://Redrob_M@RV3LS_Submission.pptx"
 type = "slides"
-title = "M@RV3LS — Redrob Submission Deck"
+title = "M@RV3LS Deck — convert this to PDF for Upload Slot 1"
+
+[[outputs]]
+id = "jhohM5JjqlGQVOQyRxe4E"
+uri = "file://submission_ranked.xlsx"
+type = "table"
+title = "Ranked Output — Top 100 Candidates (XLSX)"
