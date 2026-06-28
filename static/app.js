@@ -4,15 +4,14 @@
 
 let _csv  = '';
 let _rows = [];
-let _filteredRows = [];
 
-// ── Theme ────────────────────────────────────────────────────────
+// ── Theme ─────────────────────────────────────────────────────────
 (function initTheme() {
   const saved = localStorage.getItem('redrob-theme') || 'dark';
-  setTheme(saved, false);
+  applyTheme(saved, false);
 })();
 
-function setTheme(t, save = true) {
+function applyTheme(t, save) {
   document.documentElement.setAttribute('data-theme', t);
   const icon = document.getElementById('theme-icon');
   if (icon) icon.textContent = t === 'dark' ? '☀️' : '🌙';
@@ -21,15 +20,15 @@ function setTheme(t, save = true) {
 
 function toggleTheme() {
   const cur = document.documentElement.getAttribute('data-theme');
-  setTheme(cur === 'dark' ? 'light' : 'dark');
+  applyTheme(cur === 'dark' ? 'light' : 'dark', true);
 }
 
-// ── Counter animation ────────────────────────────────────────────
+// ── Counter animation ─────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('.counter').forEach(el => {
     const target = parseInt(el.dataset.target, 10);
     let n = 0;
-    const step = Math.ceil(target / 60);
+    const step = Math.ceil(target / 55);
     const id = setInterval(() => {
       n = Math.min(n + step, target);
       el.textContent = n.toLocaleString();
@@ -37,7 +36,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 16);
   });
 
-  // Paste area line counter
   const ta = document.getElementById('jsonl-paste');
   if (ta) ta.addEventListener('input', updatePasteHint);
 });
@@ -55,12 +53,12 @@ function updatePasteHint() {
   const ta = document.getElementById('jsonl-paste');
   const hint = document.getElementById('paste-hint');
   if (!ta || !hint) return;
-  const lines = ta.value.trim().split('\n').filter(l => l.trim()).length;
-  hint.textContent = ta.value.trim() ? `${lines} line${lines !== 1 ? 's' : ''} detected` : '0 lines detected';
+  const lines = ta.value.trim() ? ta.value.trim().split('\n').filter(l => l.trim()).length : 0;
+  hint.textContent = lines ? `${lines} line${lines !== 1 ? 's' : ''} detected` : '0 lines detected';
   hint.style.color = lines > 100 ? 'var(--red)' : 'var(--text-3)';
 }
 
-// ── Run from paste textarea ───────────────────────────────────────
+// ── Run from paste ────────────────────────────────────────────────
 function runFromPaste() {
   const ta = document.getElementById('jsonl-paste');
   if (!ta || !ta.value.trim()) {
@@ -95,10 +93,8 @@ function handleDrop(e) {
   reader.readAsText(f);
 }
 
-// ── Demo load ────────────────────────────────────────────────────
+// ── Demo ──────────────────────────────────────────────────────────
 async function loadDemo() {
-  // Switch to paste tab visual
-  document.getElementById('tab-demo').classList.add('active');
   showStatus('Loading 50 sample candidates...');
   try {
     const r = await fetch('/api/demo');
@@ -107,51 +103,42 @@ async function loadDemo() {
     render(d.results, d.stats, null, 'Demo — 50 sample candidates');
     hideStatus();
   } catch (e) {
-    showStatus('Failed to load demo: ' + e.message, true);
+    showStatus('Failed: ' + e.message, true);
   }
-  document.getElementById('tab-demo').classList.remove('active');
 }
 
-// ── Rank from JSONL text ──────────────────────────────────────────
+// ── Upload & rank ─────────────────────────────────────────────────
 async function runRank(jsonlText) {
   const lines = jsonlText.trim().split('\n').filter(l => l.trim());
-  if (lines.length === 0) {
-    showStatus('No valid lines found in the input.', true); return;
-  }
+  if (!lines.length) { showStatus('No valid lines found.', true); return; }
   if (lines.length > 100) {
-    showStatus(`${lines.length} candidates found — sandbox limit is 100.`, true); return;
+    showStatus(`${lines.length} candidates — sandbox limit is 100.`, true); return;
   }
   showStatus(`Ranking ${lines.length} candidate${lines.length !== 1 ? 's' : ''}...`);
   try {
-    const resp = await fetch('/api/rank', {
+    const r = await fetch('/api/rank', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ jsonl: jsonlText }),
     });
-    const d = await resp.json();
-    if (!resp.ok || d.error) {
-      showStatus('Error: ' + (d.error || 'Unknown error'), true); return;
-    }
+    const d = await r.json();
+    if (!r.ok || d.error) { showStatus('Error: ' + (d.error || 'Unknown'), true); return; }
     render(d.results, d.stats, d.csv, `Uploaded — ${lines.length} candidates`);
     hideStatus();
-  } catch (e) {
-    showStatus('Request failed: ' + e.message, true);
-  }
+  } catch (e) { showStatus('Request failed: ' + e.message, true); }
 }
 
 // ── Render results ────────────────────────────────────────────────
 function render(results, stats, csv, sourceLabel) {
   _rows = results;
-  _filteredRows = results;
-  _csv = csv || '';
+  _csv  = csv || '';
 
-  // Show CSV download buttons
   const showDl = !!csv;
   document.getElementById('dl-btn').style.display   = showDl ? 'inline-flex' : 'none';
   document.getElementById('dl-btn-2').style.display = showDl ? 'inline-flex' : 'none';
 
-  // Header
-  document.getElementById('results-title').textContent = `Top ${results.length} Candidates`;
+  document.getElementById('results-title').textContent =
+    `Top ${results.length} candidates`;
   document.getElementById('results-meta').textContent =
     `${sourceLabel || ''} · ${stats.elapsed_ms}ms · ${stats.n_flagged} flagged`;
 
@@ -161,44 +148,65 @@ function render(results, stats, csv, sourceLabel) {
 
   // Stats strip
   document.getElementById('stats-strip').innerHTML = `
-    <div class="ss-card">
-      <div class="ss-val">${results.length}</div>
-      <div class="ss-lbl">Ranked</div>
-    </div>
-    <div class="ss-card">
-      <div class="ss-val">${stats.total_input}</div>
-      <div class="ss-lbl">Input</div>
-    </div>
-    <div class="ss-card">
-      <div class="ss-val" style="color:var(--yellow)">${stats.n_flagged}</div>
-      <div class="ss-lbl">Flagged</div>
-    </div>
-    <div class="ss-card">
-      <div class="ss-val" style="color:var(--green)">${stats.elapsed_ms}ms</div>
-      <div class="ss-lbl">Time</div>
-    </div>
-    <div class="ss-card">
-      <div class="ss-val">${stats.score_max}</div>
-      <div class="ss-lbl">Best score</div>
-    </div>
-    <div class="ss-card">
-      <div class="ss-val">${stats.score_min}</div>
-      <div class="ss-lbl">Last score</div>
-    </div>
+    <div class="ss-card"><div class="ss-val">${results.length}</div><div class="ss-lbl">Ranked</div></div>
+    <div class="ss-card"><div class="ss-val">${stats.total_input}</div><div class="ss-lbl">Input</div></div>
+    <div class="ss-card"><div class="ss-val" style="color:var(--yellow)">${stats.n_flagged}</div><div class="ss-lbl">Flagged</div></div>
+    <div class="ss-card"><div class="ss-val" style="color:var(--green)">${stats.elapsed_ms}ms</div><div class="ss-lbl">Time</div></div>
+    <div class="ss-card"><div class="ss-val">${stats.score_max}</div><div class="ss-lbl">Best score</div></div>
+    <div class="ss-card"><div class="ss-val">${stats.score_min}</div><div class="ss-lbl">Last score</div></div>
   `;
 
-  // Table rows
+  // Score distribution chart
+  renderChart(results);
+
+  // Table
   const tbody = document.getElementById('results-tbody');
   tbody.innerHTML = '';
   results.forEach((r, i) => tbody.appendChild(makeRow(r, i)));
 
-  // Show results section
   const sec = document.getElementById('results-section');
   sec.style.display = 'block';
   sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-// ── Build a table row ─────────────────────────────────────────────
+// ── Score distribution chart ──────────────────────────────────────
+function renderChart(results) {
+  const wrap = document.getElementById('score-chart-wrap');
+  const container = document.getElementById('chart-bars');
+  if (!wrap || !container || !results.length) return;
+
+  // Buckets: 0-10%, 10-20%, ..., 90-100%
+  const buckets = Array(10).fill(0);
+  results.forEach(r => {
+    const idx = Math.min(9, Math.floor(r.score_pct / 10));
+    buckets[idx]++;
+  });
+
+  const maxCount = Math.max(...buckets, 1);
+
+  const colors = [
+    '#ef4444','#f97316','#eab308','#eab308','#3b82f6',
+    '#3b82f6','#22c55e','#22c55e','#22c55e','#22c55e'
+  ];
+
+  container.innerHTML = buckets.map((count, i) => {
+    const pct   = Math.round((count / maxCount) * 100);
+    const label = (i * 10) + '–' + (i * 10 + 10) + '%';
+    return `
+      <div class="chart-col">
+        <div class="chart-count">${count || ''}</div>
+        <div class="chart-bar-track">
+          <div class="chart-bar" style="height:${pct}%;background:${colors[i]};opacity:${count ? 0.8 : 0.15}"></div>
+        </div>
+        <div class="chart-label">${label}</div>
+      </div>
+    `;
+  }).join('');
+
+  wrap.style.display = 'block';
+}
+
+// ── Table row ─────────────────────────────────────────────────────
 function makeRow(r, idx) {
   const tr = document.createElement('tr');
   tr.dataset.idx = idx;
@@ -207,25 +215,10 @@ function makeRow(r, idx) {
   ].join(' ').toLowerCase();
 
   const s = r.signals, f = r.flags;
-
-  // Rank badge class
-  const rb = r.rank === 1 ? 'rb-1' :
-             r.rank === 2 ? 'rb-2' :
-             r.rank === 3 ? 'rb-3' :
-             r.rank <= 10 ? 'rb-top' :
-             r.rank <= 25 ? 'rb-mid' : 'rb-rest';
-
-  // Score color
+  const rb = r.rank <= 3 ? 'rb-gold' : r.rank <= 10 ? 'rb-silver' : 'rb-rest';
   const sc = r.score >= 0.65 ? 'var(--green)' :
-             r.score >= 0.45 ? 'var(--orange)' :
-             r.score >= 0.25 ? 'var(--blue)' : 'var(--text-3)';
-
-  const careerPct = Math.min(100, s.career_fit);
-  const mlPct     = Math.min(100, s.applied_ml);
-  const behavPct  = Math.min(100, s.behavioral);
-  const locPct    = Math.min(100, s.location);
-
-  const flagHtml = buildFlags(f);
+             r.score >= 0.45 ? 'var(--blue)'  :
+             r.score >= 0.25 ? 'var(--yellow)': 'var(--text-3)';
 
   tr.innerHTML = `
     <td><span class="rank-badge ${rb}">${r.rank}</span></td>
@@ -237,19 +230,17 @@ function makeRow(r, idx) {
     </td>
     <td class="score-cell">
       <div class="score-val" style="color:${sc}">${r.score_pct}%</div>
-      <div class="score-bar">
-        <div class="score-fill" style="width:${r.score_pct}%;background:${sc}"></div>
-      </div>
+      <div class="score-bar"><div class="score-fill" style="width:${r.score_pct}%;background:${sc}"></div></div>
     </td>
     <td>
       <div class="sig-row">
         <span class="sig-lbl">Career</span>
-        <div class="sig-bar"><div class="sig-fill" style="width:${careerPct}%;background:#3b82f6"></div></div>
+        <div class="sig-bar"><div class="sig-fill" style="width:${Math.min(100,s.career_fit)}%;background:#3b82f6"></div></div>
         <span class="sig-val">${s.career_fit}</span>
       </div>
       <div class="sig-row">
         <span class="sig-lbl">Applied ML</span>
-        <div class="sig-bar"><div class="sig-fill" style="width:${mlPct}%;background:#a855f7"></div></div>
+        <div class="sig-bar"><div class="sig-fill" style="width:${Math.min(100,s.applied_ml)}%;background:#a855f7"></div></div>
         <span class="sig-val">${s.applied_ml}</span>
       </div>
       <div class="sig-row">
@@ -261,25 +252,23 @@ function makeRow(r, idx) {
     <td>
       <div class="sig-row">
         <span class="sig-lbl">Behavioral</span>
-        <div class="sig-bar"><div class="sig-fill" style="width:${behavPct}%;background:#22c55e"></div></div>
+        <div class="sig-bar"><div class="sig-fill" style="width:${Math.min(100,s.behavioral)}%;background:#22c55e"></div></div>
         <span class="sig-val">${s.behavioral}%</span>
       </div>
       <div class="sig-row">
         <span class="sig-lbl">Location</span>
-        <div class="sig-bar"><div class="sig-fill" style="width:${locPct}%;background:#eab308"></div></div>
+        <div class="sig-bar"><div class="sig-fill" style="width:${Math.min(100,s.location)}%;background:#eab308"></div></div>
         <span class="sig-val">${s.location}%</span>
       </div>
     </td>
-    <td>${flagHtml || '<span class="fc-ok">✓ Clean</span>'}</td>
+    <td>${buildFlags(f) || '<span class="fc-ok">✓ none</span>'}</td>
     <td><div class="reasoning-cell">${esc(r.reasoning)}</div></td>
-    <td>
-      <button class="btn-detail" onclick="openModal(${idx})">View</button>
-    </td>
+    <td><button class="btn-detail" onclick="openModal(${idx})">Details</button></td>
   `;
   return tr;
 }
 
-// ── Build flag chips ──────────────────────────────────────────────
+// ── Flag chips ────────────────────────────────────────────────────
 function buildFlags(f) {
   const chips = [];
   if (f.pure_research)   chips.push('<span class="fc fc-red">Research</span>');
@@ -292,19 +281,16 @@ function buildFlags(f) {
   return chips.length ? '<div class="flag-wrap">' + chips.join('') + '</div>' : '';
 }
 
-// ── Candidate search / filter ─────────────────────────────────────
+// ── Candidate search ──────────────────────────────────────────────
 function filterResults(query) {
   const q = query.toLowerCase().trim();
   const rows = document.querySelectorAll('#results-tbody tr');
   let visible = 0;
-
   rows.forEach(tr => {
-    const text = tr.dataset.searchText || '';
-    const match = !q || text.includes(q);
+    const match = !q || (tr.dataset.searchText || '').includes(q);
     tr.classList.toggle('filtered-out', !match);
     if (match) visible++;
   });
-
   const noRes = document.getElementById('no-results');
   if (noRes) noRes.style.display = visible === 0 ? 'flex' : 'none';
 }
@@ -327,26 +313,23 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal()
 
 function buildModal(r) {
   const s = r.signals, f = r.flags;
-
-  const breakdown = [
-    { label: 'Career Narrative Fit', val: s.career_fit,    max: 100, color: '#3b82f6',  suffix: '/100', note: 'Keyword density in career descriptions (not skills list)' },
-    { label: 'Applied ML Signal',    val: s.applied_ml,    max: 100, color: '#a855f7',  suffix: '/100', note: 'Retrieval / embedding / search hits in work history' },
-    { label: 'Skill Credibility',    val: s.skill_trust,   max: 100, color: '#06b6d4',  suffix: '%',    note: 'Trust-weighted: proficiency × duration × endorsements' },
-    { label: 'Experience Quality',   val: s.experience,    max: 100, color: '#22c55e',  suffix: '/100', note: '5–9yr ideal, decays outside range' },
-    { label: 'Behavioral Avail.',    val: s.behavioral,    max: 100, color: '#22c55e',  suffix: '%',    note: 'Recency decay (60d half-life) + response + completion' },
-    { label: 'Location Match',       val: s.location,      max: 100, color: '#eab308',  suffix: '%',    note: 'India / Pune / Noida preferred; soft adjustment, not cut' },
-    { label: 'TF-IDF Semantic',      val: s.tfidf,         max: 100, color: '#f97316',  suffix: '%',    note: 'Cosine similarity to JD query on career text only' },
-    { label: 'Product Co. Ratio',    val: s.product_ratio, max: 100, color: '#3b82f6',  suffix: '%',    note: 'Fraction of career at product vs services companies' },
+  const bks = [
+    { label: 'Career Narrative Fit',   val: s.career_fit,    color: '#3b82f6', suffix: '/100', note: 'Keyword density in career descriptions (not skills list)' },
+    { label: 'Applied ML Signal',      val: s.applied_ml,    color: '#a855f7', suffix: '/100', note: 'Retrieval / embedding / search hits in work history' },
+    { label: 'Skill Credibility',      val: s.skill_trust,   color: '#06b6d4', suffix: '%',    note: 'Trust-weighted: proficiency × duration × endorsements' },
+    { label: 'Experience Quality',     val: s.experience,    color: '#22c55e', suffix: '/100', note: '5–9yr ideal, decays outside range' },
+    { label: 'Behavioral Avail.',      val: s.behavioral,    color: '#22c55e', suffix: '%',    note: 'Recency decay (60d half-life) + response + completion' },
+    { label: 'Location Match',         val: s.location,      color: '#eab308', suffix: '%',    note: 'India / Pune / Noida preferred; soft adjustment' },
+    { label: 'TF-IDF Semantic',        val: s.tfidf,         color: '#f97316', suffix: '%',    note: 'Cosine similarity to JD query on career text only' },
+    { label: 'Product Co. Ratio',      val: s.product_ratio, color: '#3b82f6', suffix: '%',    note: 'Fraction of career at product vs services companies' },
   ];
 
-  const bkHtml = breakdown.map(b => `
+  const bkHtml = bks.map(b => `
     <div class="bk-card">
       <div class="bk-lbl">${b.label}</div>
       <div class="bk-row">
         <span class="bk-val" style="color:${b.color}">${b.val}${b.suffix}</span>
-        <div class="bk-track">
-          <div class="bk-fill" style="width:${Math.min(100, b.val)}%;background:${b.color}"></div>
-        </div>
+        <div class="bk-track"><div class="bk-fill" style="width:${Math.min(100,b.val)}%;background:${b.color}"></div></div>
       </div>
       <div class="bk-note">${b.note}</div>
     </div>
@@ -355,7 +338,7 @@ function buildModal(r) {
   const flagHtml = buildFlags(f) ||
     '<span style="color:var(--green);font-size:12px">✓ No disqualifier flags active</span>';
 
-  const metaItems = [
+  const meta = [
     `Last active: ${s.last_active_days}d ago`,
     `Notice: ${s.notice_days}d`,
     `Retrieval hits: ${s.retrieval_hits}`,
@@ -369,7 +352,7 @@ function buildModal(r) {
       <span class="modal-id">${esc(r.candidate_id)}</span>
     </div>
     <div class="modal-title">${esc(r.title)}</div>
-    <div class="modal-sub">${esc(r.company)} · ${esc(r.location || r.country)} · ${r.years_exp}yr experience</div>
+    <div class="modal-sub">${esc(r.company)} · ${esc(r.location || r.country)} · ${r.years_exp}yr</div>
 
     <div class="modal-section">
       <div class="modal-section-label">Score Breakdown</div>
@@ -383,9 +366,7 @@ function buildModal(r) {
 
     <div class="modal-section">
       <div class="modal-section-label">Candidate Signals</div>
-      <div class="modal-meta">
-        ${metaItems.map(m => `<span class="meta-chip">${m}</span>`).join('')}
-      </div>
+      <div class="modal-meta">${meta.map(m => `<span class="meta-chip">${m}</span>`).join('')}</div>
     </div>
 
     <div class="modal-section">
@@ -394,13 +375,13 @@ function buildModal(r) {
     </div>
 
     <div class="modal-section">
-      <div class="modal-section-label">Scoring Formula</div>
+      <div class="modal-section-label">Formula</div>
       <pre class="formula-block">score = (career×0.45 + applied_ml×0.12 + skills×0.07 + tfidf×0.06
        + experience×0.05 + education×0.02 + behavioral×0.14
        + location×0.04 + ext_validation×0.03 + product_ratio×0.02)
      × disqualifier_multipliers
 
-Composite: ${r.score} → ${r.score_pct}%</pre>
+Result: ${r.score} (${r.score_pct}%)</pre>
     </div>
   `;
 }
@@ -416,9 +397,9 @@ function downloadCSV() {
   document.body.removeChild(a);
 }
 
-// ── Status helpers ────────────────────────────────────────────────
+// ── Status ────────────────────────────────────────────────────────
 function showStatus(msg, isErr = false) {
-  const bar   = document.getElementById('status-bar');
+  const bar = document.getElementById('status-bar');
   const msgEl = document.getElementById('status-msg');
   const spin  = document.getElementById('spinner');
   bar.classList.toggle('err', isErr);
@@ -434,8 +415,6 @@ function hideStatus() {
 // ── HTML escape ───────────────────────────────────────────────────
 function esc(s) {
   return String(s || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }

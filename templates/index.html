@@ -6,7 +6,7 @@
 <title>Redrob AI · Candidate Ranker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/static/style.css">
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
 </head>
@@ -17,14 +17,11 @@
   <div class="nav-inner">
     <div class="nav-brand">
       <div class="brand-logo">
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-          <rect width="20" height="20" rx="5" fill="var(--orange)"/>
-          <path d="M5 10L8.5 13.5L15 7" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
+        <div class="brand-dot"></div>
         <span class="brand-name">Redrob AI</span>
+        <span class="brand-sep">/</span>
+        <span class="brand-sub">Candidate Ranker</span>
       </div>
-      <span class="brand-sep"></span>
-      <span class="brand-sub">Candidate Ranker</span>
       <span class="track-badge">Track 1</span>
     </div>
     <div class="nav-links">
@@ -33,7 +30,7 @@
       <a href="#why" class="nav-link">Approach</a>
       <a href="/download/template" class="nav-link nav-dl" download>↓ Template</a>
       <button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" title="Toggle theme">
-        <span class="theme-icon" id="theme-icon">☀️</span>
+        <span id="theme-icon">☀️</span>
       </button>
     </div>
   </div>
@@ -41,68 +38,40 @@
 
 <!-- HERO -->
 <section class="hero">
-  <div class="wrap">
-    <div class="hero-layout">
-      <div class="hero-left">
-        <div class="hero-tags">
-          <span class="tag tag-orange">India Runs Hackathon</span>
-          <span class="tag tag-gray">Data &amp; AI Challenge</span>
-          <span class="tag tag-blue">PB1</span>
-        </div>
-        <h1 class="hero-h1">Intelligent Candidate<br><span class="hero-accent">Discovery &amp; Ranking</span></h1>
-        <p class="hero-desc">A 5-stage ML pipeline that ranks 100,000 candidates against a Senior AI Engineer JD in 81 seconds — weighted by career narrative, not keyword count. Eliminates the HR-Manager-with-9-AI-skills trap.</p>
-        <div class="hero-actions">
-          <button class="btn btn-primary" onclick="loadDemo()">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-            Run Demo
-          </button>
-          <a href="#pipeline" class="btn btn-secondary">How it works</a>
-          <a href="/download/template" class="btn btn-ghost" download>↓ Template</a>
-        </div>
+  <div class="wrap hero-layout">
+    <div>
+      <div class="hero-tags">
+        <span class="tag tag-blue">India Runs · Data &amp; AI Challenge</span>
+        <span class="tag tag-dim">PB1</span>
       </div>
-      <div class="hero-right">
-        <div class="stats-grid">
-          <div class="stat-card">
-            <div class="stat-top">
-              <span class="stat-icon" style="background:rgba(255,161,22,0.1);color:var(--orange)">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-              </span>
-            </div>
-            <div class="stat-val counter" data-target="100000">0</div>
-            <div class="stat-label">Candidates ranked</div>
-            <div class="stat-note">Full 487 MB dataset</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-top">
-              <span class="stat-icon" style="background:rgba(34,197,94,0.1);color:#22c55e">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-              </span>
-            </div>
-            <div class="stat-val">81<span style="font-size:16px;font-weight:400;color:var(--text-2)">s</span></div>
-            <div class="stat-label">Runtime</div>
-            <div class="stat-note">CPU-only, no GPU</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-top">
-              <span class="stat-icon" style="background:rgba(59,130,246,0.1);color:#3b82f6">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-              </span>
-            </div>
-            <div class="stat-val" style="color:#22c55e">0</div>
-            <div class="stat-label">Honeypots in top-100</div>
-            <div class="stat-note">Consistency verified</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-top">
-              <span class="stat-icon" style="background:rgba(168,85,247,0.1);color:#a855f7">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-              </span>
-            </div>
-            <div class="stat-val">5</div>
-            <div class="stat-label">Pipeline stages</div>
-            <div class="stat-note">Extract → Output</div>
-          </div>
-        </div>
+      <h1 class="hero-h1">Intelligent Candidate<br><em class="hero-accent">Discovery &amp; Ranking</em></h1>
+      <p class="hero-desc">A 5-stage ML pipeline that ranks 100,000 candidates against a Senior AI Engineer JD in 81 seconds. Weighted by career narrative, not keyword count.</p>
+      <div class="hero-actions">
+        <button class="btn btn-blue" onclick="loadDemo()">▶ Run Demo</button>
+        <a href="#pipeline" class="btn btn-outline">How it works</a>
+        <a href="/download/template" class="btn btn-ghost" download>↓ Download template</a>
+      </div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-val counter" data-target="100000">0</div>
+        <div class="stat-label">Candidates ranked</div>
+        <div class="stat-note">Full 487 MB dataset</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val">81<span style="font-size:18px;font-weight:400;color:var(--text-2)">s</span></div>
+        <div class="stat-label">Total runtime</div>
+        <div class="stat-note">CPU-only, no GPU</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val green">0</div>
+        <div class="stat-label">Honeypots in top-100</div>
+        <div class="stat-note">Consistency verified</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val">5</div>
+        <div class="stat-label">Pipeline stages</div>
+        <div class="stat-note">Extract → Output</div>
       </div>
     </div>
   </div>
@@ -116,151 +85,100 @@
       <h2 class="section-h2">5-Stage Ranking Pipeline</h2>
       <p class="section-p">Every stage is inspectable — shortlist sizes, score distributions, and flag counts are all logged.</p>
     </div>
-
     <div class="pipeline-flow">
       <div class="pipe-step">
-        <div class="pipe-connector-before"></div>
-        <div class="pipe-circle" style="--c:#3b82f6">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <div class="pipe-num">01</div>
+        <div class="pipe-circle" style="background:rgba(59,130,246,0.12);color:#3b82f6">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
         </div>
-        <div class="pipe-connector-after"></div>
-        <div class="pipe-body">
-          <div class="pipe-num">01</div>
-          <div class="pipe-title">Feature Extraction</div>
-          <div class="pipe-desc">Stream-parse 100K records. Extract career-fit score from descriptions (not skills), 5 disqualifier flags, behavioral availability, honeypot consistency check.</div>
-          <div class="pipe-badge" style="--bc:rgba(59,130,246,0.12);--bct:#3b82f6">100,000 records</div>
-        </div>
+        <div class="pipe-title">Feature Extraction</div>
+        <div class="pipe-desc">Stream-parse 100K records. Extract career-fit score from descriptions (not skills), 5 disqualifier flags, behavioral availability, honeypot consistency check.</div>
+        <div class="pipe-badge">→ 100,000 records</div>
       </div>
-
       <div class="pipe-step">
-        <div class="pipe-connector-before"></div>
-        <div class="pipe-circle" style="--c:#eab308">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+        <div class="pipe-num">02</div>
+        <div class="pipe-circle" style="background:rgba(234,179,8,0.12);color:#eab308">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
         </div>
-        <div class="pipe-connector-after"></div>
-        <div class="pipe-body">
-          <div class="pipe-num">02</div>
-          <div class="pipe-title">Hard Filters</div>
-          <div class="pipe-desc">Remove structural impossibilities only — Expert skill with 0 months on 5+ skills. Notice period and location are scored, not eliminated.</div>
-          <div class="pipe-badge" style="--bc:rgba(234,179,8,0.12);--bct:#eab308">~8 removed</div>
-        </div>
+        <div class="pipe-title">Hard Filters</div>
+        <div class="pipe-desc">Remove structural impossibilities only — Expert skill with 0 months on 5+ skills. Notice period and location are scored, not eliminated.</div>
+        <div class="pipe-badge">→ ~8 removed</div>
       </div>
-
       <div class="pipe-step">
-        <div class="pipe-connector-before"></div>
-        <div class="pipe-circle" style="--c:#a855f7">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <div class="pipe-num">03</div>
+        <div class="pipe-circle" style="background:rgba(168,85,247,0.12);color:#a855f7">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         </div>
-        <div class="pipe-connector-after"></div>
-        <div class="pipe-body">
-          <div class="pipe-num">03</div>
-          <div class="pipe-title">TF-IDF Retrieval</div>
-          <div class="pipe-desc">TfidfVectorizer on career descriptions only — skills field intentionally excluded to prevent keyword-stuffing. Cosine similarity vs JD query.</div>
-          <div class="pipe-badge" style="--bc:rgba(168,85,247,0.12);--bct:#a855f7">3,000 shortlisted</div>
-        </div>
+        <div class="pipe-title">TF-IDF Retrieval</div>
+        <div class="pipe-desc">TfidfVectorizer on career descriptions only — skills field intentionally excluded to prevent keyword-stuffing. Cosine sim vs JD query.</div>
+        <div class="pipe-badge">→ 3,000 shortlisted</div>
       </div>
-
       <div class="pipe-step">
-        <div class="pipe-connector-before"></div>
-        <div class="pipe-circle" style="--c:#22c55e">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <div class="pipe-num">04</div>
+        <div class="pipe-circle" style="background:rgba(34,197,94,0.12);color:#22c55e">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
         </div>
-        <div class="pipe-connector-after"></div>
-        <div class="pipe-body">
-          <div class="pipe-num">04</div>
-          <div class="pipe-title">Composite Re-rank</div>
-          <div class="pipe-desc">Career narrative 45% · Behavioral 14% · Applied ML 12% · Skills trust 7% · TF-IDF 6%. Disqualifier flags are multiplicative, not binary cuts.</div>
-          <div class="pipe-badge" style="--bc:rgba(34,197,94,0.12);--bct:#22c55e">Top 100 selected</div>
-        </div>
+        <div class="pipe-title">Composite Re-rank</div>
+        <div class="pipe-desc">Career narrative 45% · Behavioral 14% · Applied ML 12% · Skills trust 7% · TF-IDF 6%. Disqualifier flags are multiplicative, not binary.</div>
+        <div class="pipe-badge">→ Top 100 selected</div>
       </div>
-
       <div class="pipe-step">
-        <div class="pipe-connector-before"></div>
-        <div class="pipe-circle" style="--c:#06b6d4">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+        <div class="pipe-num">05</div>
+        <div class="pipe-circle" style="background:rgba(6,182,212,0.12);color:#06b6d4">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
         </div>
-        <div class="pipe-connector-after" style="opacity:0"></div>
-        <div class="pipe-body">
-          <div class="pipe-num">05</div>
-          <div class="pipe-title">Honeypot Check</div>
-          <div class="pipe-desc">Re-verify top-200 consistency. Log honeypot rate. Write CSV with candidate-specific reasoning citing actual profile values — no templates.</div>
-          <div class="pipe-badge" style="--bc:rgba(6,182,212,0.12);--bct:#06b6d4">0 honeypots</div>
-        </div>
+        <div class="pipe-title">Honeypot Check</div>
+        <div class="pipe-desc">Re-verify top-200 consistency. Log honeypot rate. Write CSV with candidate-specific reasoning citing actual profile values — no templates.</div>
+        <div class="pipe-badge">→ 0 honeypots</div>
       </div>
     </div>
 
-    <!-- Score weight visual -->
     <div class="weight-visual">
-      <div class="wv-title">Composite Score Formula</div>
+      <div class="wv-title">Signal Weights</div>
       <div class="wv-bars">
-        <div class="wv-bar">
-          <div class="wv-label">Career Narrative</div>
-          <div class="wv-track"><div class="wv-fill" style="width:45%;background:#3b82f6"></div></div>
-          <div class="wv-pct">45%</div>
-        </div>
-        <div class="wv-bar">
-          <div class="wv-label">Behavioral</div>
-          <div class="wv-track"><div class="wv-fill" style="width:14%;background:#22c55e"></div></div>
-          <div class="wv-pct">14%</div>
-        </div>
-        <div class="wv-bar">
-          <div class="wv-label">Applied ML</div>
-          <div class="wv-track"><div class="wv-fill" style="width:12%;background:#a855f7"></div></div>
-          <div class="wv-pct">12%</div>
-        </div>
-        <div class="wv-bar">
-          <div class="wv-label">Skill Trust</div>
-          <div class="wv-track"><div class="wv-fill" style="width:7%;background:#06b6d4"></div></div>
-          <div class="wv-pct">7%</div>
-        </div>
-        <div class="wv-bar">
-          <div class="wv-label">TF-IDF</div>
-          <div class="wv-track"><div class="wv-fill" style="width:6%;background:#f97316"></div></div>
-          <div class="wv-pct">6%</div>
-        </div>
-        <div class="wv-bar">
-          <div class="wv-label">Other signals</div>
-          <div class="wv-track"><div class="wv-fill" style="width:16%;background:var(--border-hi)"></div></div>
-          <div class="wv-pct">16%</div>
-        </div>
+        <div class="wv-bar"><div class="wv-label">Career Narrative</div><div class="wv-track"><div class="wv-fill" style="width:45%;background:#3b82f6"></div></div><div class="wv-pct">45%</div></div>
+        <div class="wv-bar"><div class="wv-label">Behavioral</div><div class="wv-track"><div class="wv-fill" style="width:14%;background:#22c55e"></div></div><div class="wv-pct">14%</div></div>
+        <div class="wv-bar"><div class="wv-label">Applied ML</div><div class="wv-track"><div class="wv-fill" style="width:12%;background:#a855f7"></div></div><div class="wv-pct">12%</div></div>
+        <div class="wv-bar"><div class="wv-label">Skill Trust</div><div class="wv-track"><div class="wv-fill" style="width:7%;background:#06b6d4"></div></div><div class="wv-pct">7%</div></div>
+        <div class="wv-bar"><div class="wv-label">TF-IDF</div><div class="wv-track"><div class="wv-fill" style="width:6%;background:#f97316"></div></div><div class="wv-pct">6%</div></div>
+        <div class="wv-bar"><div class="wv-label">Other signals</div><div class="wv-track"><div class="wv-fill" style="width:16%;background:var(--border-hi)"></div></div><div class="wv-pct">16%</div></div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- WHY SECTION -->
+<!-- WHY DIFFERENT -->
 <section id="why" class="section">
   <div class="wrap">
     <div class="section-header">
       <div class="section-label">Design Philosophy</div>
       <h2 class="section-h2">Why This Beats Keyword Matching</h2>
-      <p class="section-p">Naive keyword count ranks an HR Manager with 9 AI skills above real ML engineers. Here is how we prevent that.</p>
+      <p class="section-p">The naive approach ranks an HR Manager with 9 AI skills above real ML engineers. Here's why ours doesn't.</p>
     </div>
-
     <div class="approach-grid">
       <div class="approach-card approach-bad">
         <div class="approach-header">
           <span class="approach-dot" style="background:#ef4444"></span>
-          <span class="approach-verdict bad-verdict">❌ Naive keyword count</span>
+          <span class="approach-verdict bad-verdict">Naive keyword count</span>
         </div>
-        <p>Count AI skill keywords across the entire profile. An HR Manager lists "NLP, FAISS, Pinecone, RAG, LangChain" → ends up in top-5. Skills list is trivially game-able.</p>
-        <div class="approach-example bad-ex">HR Manager · 9 AI skills → Rank #1 ✗</div>
+        <p>Count AI skill keywords across the entire profile. HR Manager lists "NLP, FAISS, Pinecone, RAG, LangChain" → top-5. Skills list is trivially game-able.</p>
+        <div class="approach-example bad-ex">HR Manager, 9 AI skills → Rank #1 ✗</div>
       </div>
       <div class="approach-card approach-good">
         <div class="approach-header">
           <span class="approach-dot" style="background:#22c55e"></span>
-          <span class="approach-verdict good-verdict">✓ Career narrative signal</span>
+          <span class="approach-verdict good-verdict">Career narrative signal</span>
         </div>
-        <p>Skills field excluded from TF-IDF. Primary signal (45%) extracted from career history descriptions — actual work done, not claimed. No description evidence = near-zero score.</p>
-        <div class="approach-example good-ex">HR Manager · 9 AI skills → Rank #50+ ✓</div>
+        <p>Skills field excluded from TF-IDF. Primary signal (45%) is extracted from career history descriptions — actual work done, not claimed. No description evidence = near-zero score.</p>
+        <div class="approach-example good-ex">HR Manager, 9 AI skills → Rank #50+ ✓</div>
       </div>
       <div class="approach-card approach-warn">
         <div class="approach-header">
           <span class="approach-dot" style="background:#eab308"></span>
-          <span class="approach-verdict warn-verdict">⚡ Behavioral availability</span>
+          <span class="approach-verdict warn-verdict">Behavioral availability</span>
         </div>
-        <p>14% weight on recency decay (60-day half-life) + recruiter response + interview completion. A perfect profile inactive for 6 months is down-ranked accordingly.</p>
-        <div class="approach-example warn-ex">Perfect profile · 180d inactive → Down-weighted ⚠</div>
+        <p>14% weight on recency decay (60-day half-life) + recruiter response + interview completion. A perfect-on-paper candidate inactive for 6 months is down-ranked.</p>
+        <div class="approach-example warn-ex">Perfect profile, 180d inactive → Down-weighted ⚠</div>
       </div>
     </div>
 
@@ -270,37 +188,15 @@
         <table class="flags-table">
           <thead>
             <tr>
-              <th>Flag</th>
-              <th>Penalty</th>
-              <th>Condition</th>
+              <th>Flag</th><th>Penalty</th><th>Condition</th>
             </tr>
           </thead>
           <tbody>
-            <tr>
-              <td><code class="flag-code">pure_research_flag</code></td>
-              <td><span class="penalty">× 0.12</span></td>
-              <td>Research-only background, no production deployment evidence</td>
-            </tr>
-            <tr>
-              <td><code class="flag-code">recent_llm_only_flag</code></td>
-              <td><span class="penalty">× 0.30</span></td>
-              <td>&lt;14 months AI exp, primarily LangChain / API calls</td>
-            </tr>
-            <tr>
-              <td><code class="flag-code">architecture_drift_flag</code></td>
-              <td><span class="penalty">× 0.55</span></td>
-              <td>Senior title but no hands-on coding evidence in recent roles</td>
-            </tr>
-            <tr>
-              <td><code class="flag-code">domain_mismatch_flag</code></td>
-              <td><span class="penalty">× 0.35</span></td>
-              <td>CV/Speech/Robotics primary, no NLP/IR/retrieval exposure</td>
-            </tr>
-            <tr>
-              <td><code class="flag-code">all_services_flag</code></td>
-              <td><span class="penalty">× 0.65</span></td>
-              <td>100% career at TCS / Infosys / Wipro / Accenture / Cognizant</td>
-            </tr>
+            <tr><td><code class="flag-code">pure_research_flag</code></td><td><span class="penalty">× 0.12</span></td><td style="font-size:13px;color:var(--text-2)">Research-only background, no production deployment evidence</td></tr>
+            <tr><td><code class="flag-code">recent_llm_only_flag</code></td><td><span class="penalty">× 0.30</span></td><td style="font-size:13px;color:var(--text-2)">&lt;14 months AI exp, primarily LangChain / API calls</td></tr>
+            <tr><td><code class="flag-code">architecture_drift_flag</code></td><td><span class="penalty">× 0.55</span></td><td style="font-size:13px;color:var(--text-2)">Senior title but no hands-on coding evidence in recent roles</td></tr>
+            <tr><td><code class="flag-code">domain_mismatch_flag</code></td><td><span class="penalty">× 0.35</span></td><td style="font-size:13px;color:var(--text-2)">CV/Speech/Robotics primary, no NLP/IR/retrieval exposure</td></tr>
+            <tr><td><code class="flag-code">all_services_flag</code></td><td><span class="penalty">× 0.65</span></td><td style="font-size:13px;color:var(--text-2)">100% career at TCS / Infosys / Wipro / Accenture / Cognizant</td></tr>
           </tbody>
         </table>
       </div>
@@ -314,11 +210,10 @@
     <div class="section-header">
       <div class="section-label">Live Demo</div>
       <h2 class="section-h2">Try the Ranker</h2>
-      <p class="section-p">Paste your JSONL data or upload a file. Run on 50 pre-loaded sample candidates instantly. Max 100 candidates in the sandbox.</p>
+      <p class="section-p">Paste JSONL directly, upload a file, or run on 50 pre-loaded sample candidates. Max 100 candidates in the sandbox.</p>
     </div>
 
     <div class="demo-layout">
-      <!-- Input panel -->
       <div class="input-panel">
         <div class="panel-tabs">
           <button class="panel-tab active" id="tab-paste" onclick="switchTab('paste')">Paste JSONL</button>
@@ -332,7 +227,7 @@
             <textarea
               id="jsonl-paste"
               class="paste-area"
-              placeholder='Paste JSONL here — one candidate JSON per line, e.g.:
+              placeholder='Paste JSONL here — one candidate JSON per line:
 {"candidate_id":"CAND_0000001","profile":{"current_title":"ML Engineer","years_of_experience":5,...},...}
 {"candidate_id":"CAND_0000002",...}'
               spellcheck="false"
@@ -340,10 +235,7 @@
           </div>
           <div class="paste-actions">
             <span class="paste-hint" id="paste-hint">0 lines detected</span>
-            <button class="btn btn-primary" onclick="runFromPaste()">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-              Rank Candidates
-            </button>
+            <button class="btn btn-blue btn-sm" onclick="runFromPaste()">▶ Rank Candidates</button>
           </div>
         </div>
 
@@ -355,7 +247,7 @@
                ondrop="handleDrop(event)">
             <input type="file" id="file-input" accept=".jsonl,.json,.txt" onchange="fileSelected(this)">
             <div class="upload-icon">
-              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
             </div>
             <div class="upload-text" id="upload-text">Drop JSONL file or click to browse</div>
             <div class="upload-hint">Accepts .jsonl · Max 100 candidates</div>
@@ -365,7 +257,7 @@
         <!-- Schema reference -->
         <div class="schema-ref">
           <div class="schema-ref-title">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
             Required fields
           </div>
           <div class="schema-fields">
@@ -378,14 +270,14 @@
             <span class="sf-chip">redrob_signals.last_active_date</span>
           </div>
           <div class="schema-dl-row">
-            <a href="/download/template" class="btn btn-secondary btn-sm" download>↓ template.jsonl</a>
+            <a href="/download/template" class="btn btn-outline btn-sm" download>↓ template.jsonl</a>
             <a href="/download/schema" class="btn btn-ghost btn-sm" download>↓ schema.json</a>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Status bar -->
+    <!-- Status -->
     <div class="status-bar" id="status-bar">
       <div class="spinner" id="spinner"></div>
       <span id="status-msg">Ranking candidates...</span>
@@ -393,58 +285,58 @@
 
     <!-- Results -->
     <div id="results-section" style="display:none">
-      <!-- Results header -->
       <div class="results-header">
         <div class="results-left">
-          <h3 class="results-title" id="results-title">Results</h3>
-          <span class="results-meta" id="results-meta"></span>
+          <div class="results-title" id="results-title">Results</div>
+          <div class="results-meta" id="results-meta"></div>
         </div>
         <div class="results-right">
           <div class="search-wrap">
-            <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <svg class="search-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             <input type="text" id="search-input" class="search-input" placeholder="Search candidate, title, company..." oninput="filterResults(this.value)">
           </div>
-          <button class="btn btn-secondary btn-sm" id="dl-btn" onclick="downloadCSV()" style="display:none">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            Download CSV
-          </button>
+          <button class="btn btn-outline btn-sm" id="dl-btn" onclick="downloadCSV()" style="display:none">↓ CSV</button>
         </div>
       </div>
 
-      <!-- Mini stats strip -->
       <div class="stats-strip" id="stats-strip"></div>
 
-      <!-- Candidate table -->
+      <!-- Score distribution chart -->
+      <div class="score-chart-wrap" id="score-chart-wrap" style="display:none">
+        <div class="chart-title">Score Distribution</div>
+        <div class="chart-bars" id="chart-bars"></div>
+      </div>
+
       <div class="table-wrap">
         <table class="results-table">
           <thead>
             <tr>
-              <th class="th-rank">Rank</th>
+              <th>Rank</th>
               <th>Candidate</th>
-              <th class="th-score">Score</th>
-              <th class="th-signal">Career / ML</th>
-              <th class="th-signal">Availability</th>
+              <th>Score</th>
+              <th>Career / ML</th>
+              <th>Availability</th>
               <th>Flags</th>
-              <th class="th-reasoning">Reasoning</th>
+              <th>Reasoning</th>
               <th></th>
             </tr>
           </thead>
           <tbody id="results-tbody"></tbody>
         </table>
         <div id="no-results" class="no-results" style="display:none">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           <div>No candidates match your search</div>
         </div>
       </div>
 
       <div class="results-foot">
-        <button class="btn btn-secondary btn-sm" id="dl-btn-2" onclick="downloadCSV()" style="display:none">↓ Download CSV</button>
+        <button class="btn btn-outline btn-sm" id="dl-btn-2" onclick="downloadCSV()" style="display:none">↓ Download CSV</button>
       </div>
     </div>
   </div>
 </section>
 
-<!-- CANDIDATE DETAIL MODAL -->
+<!-- MODAL -->
 <div class="overlay" id="overlay" onclick="closeModal()">
   <div class="modal" onclick="event.stopPropagation()">
     <button class="modal-close" onclick="closeModal()">
@@ -457,12 +349,8 @@
 <!-- FOOTER -->
 <footer class="footer">
   <div class="wrap footer-inner">
-    <div class="footer-left">
-      <span class="footer-brand">Redrob AI</span>
-      <span class="footer-sep">·</span>
-      <span>India Runs Track 1</span>
-    </div>
-    <div class="footer-right">100K candidates · 81s runtime · CPU-only</div>
+    <div class="footer-left">Redrob AI <span style="color:var(--text-3)">·</span> India Runs Track 1</div>
+    <div class="footer-right">100K candidates · 81s · CPU-only</div>
   </div>
 </footer>
 
