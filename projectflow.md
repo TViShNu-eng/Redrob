@@ -185,12 +185,14 @@ The pipeline detects ~80 honeypot candidates (intentionally planted impossible p
 | `GET` | `/download/schema` | Download candidate_schema.json |
 | `GET` | `/health` | Service health check |
 
-### Frontend Features (LeetCode-inspired theme)
-- **Light / Dark mode toggle** — persisted in localStorage
-- **Paste JSONL** — textarea for direct paste of candidate JSON (fixed: previously only supported file upload)
-- **File upload** — drag-and-drop or click to browse `.jsonl` / `.json` / `.txt`
-- **Live candidate search** — filter ranked results by candidate ID, title, company, location
-- **Score breakdown modal** — click "View" on any candidate for full signal breakdown, flags, reasoning, and formula
+### Frontend Features
+- **Light / Dark mode toggle** — persisted in localStorage (dark: #0d0d0d black bg / #3b82f6 blue accent; light: white)
+- **Paste JSONL** — textarea for direct paste of candidate JSON (tab 1)
+- **File upload** — drag-and-drop or click to browse `.jsonl` / `.json` / `.txt` (tab 2)
+- **Load Demo** — pre-loaded 50 sample candidates ranked in real time (tab 3)
+- **Live candidate search** — filter ranked results by candidate ID, title, company, location, reasoning
+- **Score distribution chart** — histogram across 10 score buckets, colour-coded low→high
+- **Score breakdown modal** — click "Details" on any candidate for full signal breakdown, flags, reasoning, and formula
 - **CSV download** — download ranked results after uploading custom data
 
 ### Running the Sandbox

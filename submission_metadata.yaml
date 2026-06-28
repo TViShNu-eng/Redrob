@@ -1,18 +1,18 @@
-team_name: "redrob-ranker"
+team_name: "M@RV3LS"
 
 primary_contact:
-  name: "Redrob Ranker Team"
-  email: "team@example.com"
-  phone: "+91-9999999999"
+  name: "T.Vishnu"
+  email: "YOUR_EMAIL@example.com"        # ← fill in before submitting
+  phone: "YOUR_PHONE"                    # ← fill in before submitting
 
 team_members:
-  - name: "Team Member"
-    email: "team@example.com"
-    role: "ML Engineer"
+  - name: "T.Vishnu"
+    email: "YOUR_EMAIL@example.com"      # ← fill in before submitting
+    role: "ML Engineer / Team Lead"
 
-github_repo: "https://github.com/YOUR_USERNAME/redrob-ranker"
+github_repo: "YOUR_GITHUB_REPO_URL"     # ← fill in before submitting
 
-sandbox_link: "https://redrob-ranker.replit.app"
+sandbox_link: "https://YOUR_REPLIT_APP.replit.app"  # ← fill in after deploying
 
 reproduce_command: "python rank.py --candidates ./India_runs_data_and_ai_challenge/candidates.jsonl --out ./submission.csv"
 
@@ -22,14 +22,14 @@ compute:
   ram_gb: 16
   python_version: "3.11.14"
   os: "Linux NixOS"
-  runtime_seconds: 88
+  runtime_seconds: 81
   uses_gpu_for_inference: false
   has_network_during_ranking: false
   pre_computation_required: false
   pre_computation_time_minutes: 0
 
 ai_tools_used:
-  - "Claude"
+  - "Claude (Replit Agent)"
 
 ai_usage_summary: |
   Used Claude (Replit Agent) to assist with architecture design, code scaffolding,
@@ -53,11 +53,12 @@ methodology_summary: |
   honeypot detection (career timeline consistency + skill endorsement/duration consistency).
   Stage 1 hard-filters 8 structural impossibilities. Stage 2 uses sklearn TF-IDF on
   career descriptions only (skills field excluded) to narrow 100K to 3000-candidate
-  shortlist. Stage 3 applies weighted composite scorer: career narrative 43%, behavioral
-  14%, assessment bonus 4%, with multiplicative disqualifier penalties. Stage 4 verifies
-  top-200 for honeypots (0/100 in final set). Per-row reasoning extracted directly from
-  each candidate's best career description sentence (highest retrieval/ML keyword hits
-  plus quantified metrics), varied by rank tier, with concerns in JD language.
+  shortlist. Stage 3 applies weighted composite scorer: career narrative 45%, behavioral
+  14%, applied ML 12%, skill trust 7%, TF-IDF 6%, with multiplicative disqualifier
+  penalties. Stage 4 verifies top-200 for honeypots (0/100 in final set). Per-row
+  reasoning extracted directly from each candidate's best career description sentence
+  (highest retrieval/ML keyword hits plus quantified metrics), varied by rank tier,
+  with concerns in JD language.
 
 declarations:
   read_all_requirement_docs: true
